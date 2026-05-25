@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Black Hole simulator</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      color: white;
+      font-family: Arial, sans-serif;
+      overflow: auto;
+    }
+
+    #pasek {
+      position: sticky;
+      top: 0;
+      background: #555;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      z-index: 10;
+    }
+
+    #mapa {
+      position: relative;
+      width: 2000px;
+      height: 1200px;
+      background: black;
+    }
+
+    .star {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .planet {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: blue;
+      border-radius: 50%;
+    }
+
+    .sun {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: yellow;
+      box-shadow: 0 0 10px 10px orange;
+      border-radius: 50%;
+    }
+
+    #blackHole {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: black;
+      border: 2px solid white;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="pasek">
+    <div>Stars eaten: <span id="starsCount">0</span></div>
+    <div>Planets eaten: <span id="planetsCount">0</span></div>
+
+    <label>
+      Promień:
+      <input type="color" id="borderColor" value="#ffffff">
+    </label>
+
+    <label>
+      Tło:
+      <select id="bgSkin">
+        <option value="black">Czarne</option>
+        <option value="#0a0a2a">Granatowe</option>
+        <option value="#1a001a">Fioletowe</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="mapa"></div>
+  <div id="blackHole"></div>
+
+  <script>
+    const game = document.getElementById("mapa");
+    const blackHole = document.getElementById("blackHole");
+    const starsCountEl = document.getElementById("starsCount");
+    const planetsCountEl = document.getElementById("planetsCount");
+    const borderColorInput = document.getElementById("borderColor");
+    const bgSkinSelect = document.getElementById("bgSkin");
+
+    let starsEaten = 0;
+    let planetsEaten = 0;
+    let blackHoleSize = 20;
+
+    for (let i = 0; i < 200; i++) {
+      const star = document.createElement("div");
+      star.className = "star";
+      star.style.left = Math.random() * 2000 + "px";
+      star.style.top = Math.random() * 1200 + "px";
+      game.appendChild(star);
+    }
+
+    for (let i = 0; i < 5; i++) {
+      const sun = document.createElement("div");
+      sun.className = "sun";
+      sun.style.left = Math.random() * 1800 + "px";
+      sun.style.top = Math.random() * 1000 + "px";
+      game.appendChild(sun);
+
+      for (let p = 0; p < 3; p++) {
+        const planet = document.createElement("div");
+        planet.className = "planet";
+        game.appendChild(planet);
+
+        let angle = Math.random() * Math.PI * 2;
+        const radius = 20 + p * 15;
+
+        setInterval(() => {
+          angle += 0.02;
+          planet.style.left = sun.offsetLeft + Math.cos(angle) * radius + "px";
+          planet.style.top = sun.offsetTop + Math.sin(angle) * radius + "px";
+        }, 30);
+      }
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      blackHole.style.left = e.pageX - blackHoleSize / 2 + "px";
+      blackHole.style.top = e.pageY - blackHoleSize / 2 + "px";
+
+      document.querySelectorAll(".star, .planet").forEach(obj => {
+        const rect = obj.getBoundingClientRect();
+        const bhRect = blackHole.getBoundingClientRect();
+
+        const dx = rect.left - bhRect.left;
+        const dy = rect.top - bhRect.top;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < blackHoleSize) {
+          if (obj.className === "star") {
+            starsEaten++;
+            starsCountEl.textContent = starsEaten;
+          } else {
+            planetsEaten++;
+            planetsCountEl.textContent = planetsEaten;
+          }
+
+          obj.remove();
+
+          blackHoleSize += 1;
+          if (blackHoleSize > 50) blackHoleSize = 50;
+
+          blackHole.style.width = blackHoleSize + "px";
+          blackHole.style.height = blackHoleSize + "px";
+        }
+      });
+    });
+
+    borderColorInput.addEventListener("input", () => {
+      blackHole.style.borderColor = borderColorInput.value;
+    });
+
+    bgSkinSelect.addEventListener("change", () => {
+      game.style.background = bgSkinSelect.value;
+      document.body.style.background = bgSkinSelect.value;
+    });
+  </script>
+
+</body>
+</html>
